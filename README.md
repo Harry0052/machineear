@@ -40,7 +40,7 @@ Without the real data: `machineear demo --output demo-out` runs the packaged syn
 
 ```bash
 machineear demo --output demo-out --case recall-loss    # proposal rejected: recall 8/8 -> 4/8
-machineear analyze --manifest data/segments/manifest.csv --output out --domain mic-ch5 --log-json
+machineear analyze --manifest src/machineear/fixtures/showcase/manifest.csv --output out --domain mic-b --log-json
 machineear validate --manifest src/machineear/fixtures/invalid/manifest.csv   # exit 2, diagnostics, no anomaly status
 ```
 
