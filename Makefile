@@ -3,7 +3,11 @@ export DEMO_PORT ?= 4173
 
 .PHONY: install lint test build fetch-data demo-data demo-build demo e2e screenshot
 install:
-	python3 -m venv .venv && $(PY) -m pip install -e ".[test]" || (uv venv .venv && uv pip install --python $(PY) -e ".[test]")
+	@if command -v python3.12 >/dev/null 2>&1; then python3.12 -m venv .venv; \
+	elif command -v python3.11 >/dev/null 2>&1; then python3.11 -m venv .venv; \
+	elif command -v uv >/dev/null 2>&1; then uv venv --python 3.12 --seed .venv; \
+	else echo "MachineEar needs Python 3.11 or 3.12 (the pinned NumPy 1.26.4 has no wheels for 3.13). Install one of them, or install uv."; exit 1; fi
+	$(PY) -m pip install -e ".[test]"
 lint:
 	$(PY) -m ruff check src tests scripts && $(PY) -m ruff format --check src tests scripts
 test:

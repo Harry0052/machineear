@@ -30,7 +30,7 @@ Full diagram: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Quickstart
 
 ```bash
-make install      # venv + pinned dependencies (Python 3.11+; tested on 3.12)
+make install      # venv + pinned dependencies (needs Python 3.11 or 3.12; tested on 3.12)
 make demo         # fetch the real data, run the engine, build and serve the demo
 ```
 
@@ -70,7 +70,7 @@ The e2e suite asserts specific engine numbers (for example microphone 0 to 5: 28
 
 ## Tech stack
 
-Python 3.11+, NumPy 1.26.4, SciPy 1.14.1, scikit-learn 1.5.2, pytest; demo in Vite + TypeScript with Playwright. All dependencies and licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Why these and what was rejected: [docs/foundation.md](docs/foundation.md). Model card and drift note: [docs/model-card.md](docs/model-card.md).
+Python 3.11 or 3.12, NumPy 1.26.4, SciPy 1.14.1, scikit-learn 1.5.2, pytest; demo in Vite + TypeScript with Playwright. All dependencies and licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Why these and what was rejected: [docs/foundation.md](docs/foundation.md). Model card and drift note: [docs/model-card.md](docs/model-card.md).
 
 ## What the score is
 
