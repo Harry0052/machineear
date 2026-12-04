@@ -1,6 +1,27 @@
 # Validation
 
-Access date: 2026-11-23. The checks below are for the synthetic fixture, not a factory recording and not a validated external dataset.
+Two parts. Part 1 (2026-12-04) evaluates the engine on real MIMII pump recordings and backs the live demo. Part 2 (access date 2026-11-23) is the original synthetic-fixture check of the packaged cases.
+
+## Part 1. Real recordings: microphone-channel shift on MIMII pump clips
+
+Nothing is simulated. 300 real 2.0 s clips (`data/mimii_pump_selection.csv`, SHA-256 pinned, see `docs/data-sources.md`), clip-disjoint splits: source fit 70, source validation 20 (reserved, unused for any threshold), source calibration 50, target calibration 40 (all labelled normal), target test 70 normal + 50 anomalous. The frozen scorer is fitted on source-fit clips of the *source* microphone channel; the source threshold is the 0.90 quantile of source-calibration normals; the proposed threshold is the 0.90 quantile of target-calibration normals on the *target* channel. Source and target splits use different files, so no clip is scored in two roles. The "microphone change" is a switch between two of the eight array channels (different physical microphone positions) recording the same pump at the same time. Background-noise level was not varied. Ground truth is the MIMII normal/abnormal label.
+
+Reproduce: `python scripts/fetch_data.py && python scripts/build_demo_data.py` (64 source-target pairs, 3 s). `tests/test_real_data.py` pins pair 0 to 5.
+
+Observed (default quantile 0.90, recall-drop tolerance 0.25, alert-rate tolerance 0.10):
+
+| Group | Pairs | False-alert rate with frozen source threshold (target normals, nominal 0.10) | Anomaly recall source threshold | Anomaly recall proposed threshold | Mean AUROC | Proposal rejected for recall loss | Alert-rate flag raised |
+|---|---|---|---|---|---|---|---|
+| Same microphone (control) | 8 | mean 0.232 (0.186-0.257) | 0.867 | 0.780 | 0.895 | 1 of 8 | 6 of 8 |
+| Different microphone | 56 | mean 0.386 (0.200-0.686) | 0.791 | 0.582 | 0.794 | 22 of 56 | 55 of 56 |
+
+Pair 0 to 5: false alerts 28/70 (40.0%) with the source threshold, 7/70 (10.0%) with the target-calibrated threshold; anomaly recall 37/50 (74.0%) falling to 18/50 (36.0%), a 38-point drop, so the proposal is rejected; AUROC 0.739.
+
+Reading: a microphone change moves the apparent alert rate well beyond the same-microphone control (0.386 vs 0.232 mean), and recalibrating on normals of the new microphone alone often costs recall, which is why the recall gate exists. Limits: the control itself sits above the nominal 0.10 (n = 70 normals, so one false alert is 1.4 points; the cause of the excess was not investigated, so the 0.10 tolerance flags 6 of 8 controls); one pump, one SNR condition, one 2 s window per clip; channels of one array are a narrower change than swapping a microphone model; no confidence intervals were computed. The flag means "review", not "recalibrate".
+
+## Part 2. Synthetic fixtures
+
+Synthetic-fixture checks only; not a factory recording and not an external dataset.
 
 ## Environment
 
