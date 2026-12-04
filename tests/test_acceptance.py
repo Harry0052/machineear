@@ -18,7 +18,7 @@ def _observed(case: str, domain: str) -> dict[str, object]:
         "issue_codes": [issue["code"] for issue in result["issues"]],
         "reference_clip_ids": None if reference is None else reference["clip_ids"],
         "thresholds": result["thresholds"],
-        "metrics": result["metrics"],
+        "metrics": {k: v for k, v in result["metrics"].items() if k != "alert_rate_shift"},
         "recall_drop": result["recall_drop"],
         "splits": result["splits"],
     }
@@ -68,3 +68,17 @@ def test_invalid_overlap_and_missing_omit_anomaly_status() -> None:
     assert missing["anomaly_status_omitted"] is True
     assert all(clip["score"] is None for clip in invalid["clips"])
     assert "before fitting" in overlap["issues"][0]["message"]
+
+
+def test_showcase_alert_rate_shift_is_flagged_for_review() -> None:
+    shift = analyze_manifest(FIXTURES / "showcase" / "manifest.csv", domain="mic-b")["metrics"]["alert_rate_shift"]
+    assert shift == {"nominal_rate": 0.1, "observed_rate": 1.0, "tolerance": 0.1, "flag": "review"}
+
+
+def test_alert_rate_shift_tolerance_boundaries() -> None:
+    from machineear.calibrate import alert_rate_shift
+
+    assert alert_rate_shift(0.2)["flag"] == "within_tolerance"
+    assert alert_rate_shift(0.25)["flag"] == "review"
+    assert alert_rate_shift(0.0)["flag"] == "within_tolerance"
+    assert alert_rate_shift(None)["flag"] == "unavailable"

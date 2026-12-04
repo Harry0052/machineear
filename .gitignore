@@ -9,3 +9,11 @@ build/
 demo-out/
 .coverage
 .playwright-mcp/
+data/raw/
+data/segments/
+demo/node_modules/
+demo/dist/
+demo/public/data/
+.coverage
+coverage.xml
+htmlcov/

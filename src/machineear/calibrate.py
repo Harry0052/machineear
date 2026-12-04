@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 
 from machineear.constants import (
+    ALERT_RATE_TOLERANCE,
     MIN_TARGET_CALIBRATION,
     PROPOSED_THRESHOLD_VERSION,
     QUANTILE,
@@ -151,3 +152,28 @@ def _round(value: float | None) -> float | None:
     if value is None:
         return None
     return round(value, 6)
+
+
+def alert_rate_shift(observed_rate: float | None) -> dict[str, object]:
+    """Compare the false-alert rate of the frozen source threshold on target normals with its nominal rate.
+
+    The source threshold is the q-quantile of source-calibration normals, so on clips from the same
+    distribution about (1 - q) of normals alert. A gap above ALERT_RATE_TOLERANCE means the apparent
+    alert rate moved and the threshold needs review. This flags a shift; it does not diagnose a fault.
+    """
+    nominal = round(1.0 - QUANTILE, 6)
+    if observed_rate is None:
+        return {
+            "nominal_rate": nominal,
+            "observed_rate": None,
+            "tolerance": ALERT_RATE_TOLERANCE,
+            "flag": "unavailable",
+        }
+    gap = round(float(observed_rate) - nominal, 6)
+    flag = "review" if abs(gap) > ALERT_RATE_TOLERANCE + 1e-12 else "within_tolerance"
+    return {
+        "nominal_rate": nominal,
+        "observed_rate": float(observed_rate),
+        "tolerance": ALERT_RATE_TOLERANCE,
+        "flag": flag,
+    }

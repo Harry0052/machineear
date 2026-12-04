@@ -7,6 +7,8 @@ HOP_LENGTH = 256
 LOG_EPS = 1e-12
 QUANTILE = 0.90
 RECALL_DROP_TOLERANCE = 0.25
+# Stored tolerance on the apparent alert rate: |observed - nominal| above this flags the shift for review.
+ALERT_RATE_TOLERANCE = 0.10
 MIN_TARGET_CALIBRATION = 8
 MIN_SOURCE_FIT = 4
 MIN_SOURCE_CALIBRATION = 4

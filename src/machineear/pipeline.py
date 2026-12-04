@@ -7,11 +7,13 @@ from pathlib import Path
 import numpy as np
 
 from machineear.calibrate import (
+    alert_rate_shift,
     evaluate_threshold,
     propose_target_threshold,
     source_threshold,
 )
 from machineear.constants import (
+    ALERT_RATE_TOLERANCE,
     HOP_LENGTH,
     LOG_EPS,
     MIN_SOURCE_CALIBRATION,
@@ -65,6 +67,7 @@ def configuration() -> dict[str, object]:
         "log_eps": LOG_EPS,
         "quantile": QUANTILE,
         "recall_drop_tolerance": RECALL_DROP_TOLERANCE,
+        "alert_rate_tolerance": ALERT_RATE_TOLERANCE,
         "min_target_calibration": MIN_TARGET_CALIBRATION,
         "min_source_fit": MIN_SOURCE_FIT,
         "min_source_calibration": MIN_SOURCE_CALIBRATION,
@@ -287,6 +290,7 @@ def _metrics(
         "proposed_threshold": proposed_public,
         "delta_false_alert_rate": delta_far,
         "delta_anomaly_recall": delta_recall,
+        "alert_rate_shift": alert_rate_shift(source_public["target_normal_false_alerts"]["rate"]),
     }
 
 
