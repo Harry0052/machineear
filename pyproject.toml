@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest==9.0.3", "pytest-cov==6.0.0", "ruff==0.8.4"]
+test = ["pytest==9.0.3", "pytest-cov==7.1.0", "ruff==0.8.4"]
 
 [project.scripts]
 machineear = "machineear.cli:main"
