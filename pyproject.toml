@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "machineear"
-version = "0.1.0"
+version = "0.2.0"
 description = "Audit a frozen machine-audio anomaly threshold after the microphone or background changes."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest==9.0.3", "ruff==0.8.4"]
+test = ["pytest==9.0.3", "pytest-cov==6.0.0", "ruff==0.8.4"]
 
 [project.scripts]
 machineear = "machineear.cli:main"

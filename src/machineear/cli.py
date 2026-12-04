@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from machineear import __version__
+from machineear.obs import Run
 from machineear.pipeline import analyze_manifest, validate_manifest
 from machineear.report import render_text, write_outputs
 
@@ -52,11 +53,13 @@ def _parser() -> argparse.ArgumentParser:
     analyze.add_argument("--output", required=True, type=Path)
     analyze.add_argument("--domain", default=None)
     analyze.add_argument("--json", action="store_true", help="Write machine-readable JSON to stdout")
+    analyze.add_argument("--log-json", action="store_true", help="Write structured JSON log lines to stderr")
     demo = commands.add_parser("demo", help="Run a packaged fixture through the report")
     demo.add_argument("--output", required=True, type=Path)
     demo.add_argument("--case", choices=sorted(CASES), default="showcase")
     demo.add_argument("--domain", default=None)
     demo.add_argument("--json", action="store_true")
+    demo.add_argument("--log-json", action="store_true", help="Write structured JSON log lines to stderr")
     return parser
 
 
@@ -76,8 +79,11 @@ def _validate(args: argparse.Namespace) -> int:
 
 
 def _analyze(args: argparse.Namespace) -> int:
+    run = Run("analyze", enabled=args.log_json)
+    run.log("start", manifest=str(args.manifest))
     result = analyze_manifest(args.manifest, domain=args.domain, score=True)
     paths = write_outputs(result, args.output)
+    _observe(run, result, args.output)
     return _emit(result, paths, json_stdout=args.json)
 
 
@@ -86,9 +92,21 @@ def _demo(args: argparse.Namespace) -> int:
     domain = args.domain
     if args.case == "showcase" and domain is None:
         domain = "mic-b"
+    run = Run("demo", enabled=args.log_json)
+    run.log("start", case=args.case)
     result = analyze_manifest(manifest, domain=domain, score=True)
     paths = write_outputs(result, args.output)
+    _observe(run, result, args.output)
     return _emit(result, paths, json_stdout=args.json)
+
+
+def _observe(run: Run, result: dict[str, object], output: Path) -> None:
+    clips = result["clips"]
+    run.count("clips", len(clips))
+    run.count("issues", len(result["issues"]))
+    run.count("anomaly_status_omitted", int(bool(result["anomaly_status_omitted"])))
+    run.log("done", status=result["status"], clips=len(clips), issues=len(result["issues"]))
+    (output / "metrics.json").write_text(json.dumps(run.metrics(), sort_keys=True, indent=2) + "\n", encoding="utf-8")
 
 
 def _emit(result: dict[str, object], paths: dict[str, Path], *, json_stdout: bool) -> int:

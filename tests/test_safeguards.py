@@ -77,4 +77,4 @@ def test_report_files_stay_in_the_output_directory(tmp_path: Path) -> None:
     code = main(["demo", "--output", str(tmp_path / "out"), "--json"])
     assert code == 0
     written = sorted(path.name for path in (tmp_path / "out").iterdir())
-    assert written == ["result.json", "scores.csv", "summary.html", "summary.txt"]
+    assert written == ["metrics.json", "result.json", "scores.csv", "summary.html", "summary.txt"]

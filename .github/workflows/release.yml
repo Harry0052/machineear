@@ -1,0 +1,65 @@
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install and test
+        run: |
+          python -m pip install -e ".[test]" build==1.6.1
+          python scripts/fetch_data.py
+          python -m pytest
+
+      - name: Build the package and the demo site
+        run: |
+          python -m build --outdir release-artifacts
+          python scripts/build_demo_data.py
+          (cd demo && npm ci && npm run build)
+          tar -czf "release-artifacts/machineear-demo-site-${GITHUB_REF_NAME}.tar.gz" -C demo/dist .
+          (cd release-artifacts && sha256sum ./* > SHA256SUMS)
+
+      - name: Check that the tag matches the project version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          test "$version" = "$(python -c 'import machineear;print(machineear.__version__)')" || { echo "::error::tag $version does not match machineear.__version__"; exit 1; }
+          echo "Releasing $version"
+
+      - name: Extract the release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            index($0, "## ") == 1 { if (found) exit; if (index($0, v)) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          test -s "$RUNNER_TEMP/notes.md" || { echo "::error::CHANGELOG.md has no entry for $version"; exit 1; }
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" release-artifacts/*

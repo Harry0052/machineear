@@ -117,10 +117,7 @@ def probe_audio_anomaly() -> None:
             f"audio-anomaly {name}: anomalies={len(result.anomalies)} "
             f"kinds={kinds} max_score={result.max_score:.3f}"
         )
-    print(
-        "audio-anomaly artifact is per-clip events, not a session false-alert "
-        "delta or a recall-gated threshold."
-    )
+    print("audio-anomaly artifact is per-clip events, not a session false-alert " "delta or a recall-gated threshold.")
 
 
 def main() -> None:
