@@ -184,13 +184,17 @@ function chart(pair: Pair, outcome: Outcome): SVGElement {
       root.append(hit);
     });
   }
-  const mark = (value: number, label: string, dash: string, row: number): void => {
+  // The lower threshold is labelled on its left and the higher one on its right, so neither label crosses the other line.
+  const mark = (value: number, label: string, dash: string, row: number, preferLeft: boolean): void => {
     root.append(svg('line', { x1: x(value), x2: x(value), y1: m.t, y2: y(0), stroke: cssVar('--text'), 'stroke-width': 2, 'stroke-dasharray': dash }));
-    const side = x(value) > width - 170 ? -6 : 6;
+    const roomLeft = x(value) > m.l + 150;
+    const roomRight = x(value) < width - 170;
+    const side = (preferLeft && roomLeft) || !roomRight ? -6 : 6;
     root.append(svg('text', { x: x(value) + side, y: m.t + 12 + row * 14, 'text-anchor': side < 0 ? 'end' : 'start', fill: cssVar('--text'), stroke: cssVar('--surface') || '#fff', 'stroke-width': 3, 'paint-order': 'stroke', 'font-size': 11 }, `${label} ${fmtNum(value, 1)}`));
   };
-  mark(outcome.sourceThreshold, 'Source threshold', '6 4', 0);
-  mark(outcome.proposedThreshold, 'Proposed threshold', '2 3', 1);
+  const sourceIsLower = outcome.sourceThreshold <= outcome.proposedThreshold;
+  mark(outcome.sourceThreshold, 'Source threshold', '6 4', 0, sourceIsLower);
+  mark(outcome.proposedThreshold, 'Proposed threshold', '2 3', 1, !sourceIsLower);
   return root;
 }
 
